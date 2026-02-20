@@ -39,7 +39,7 @@ class ReportRegionalResource extends Resource
                             ->icon('heroicon-m-building-office')
                             ->schema([
                                 self::buildItem('valencia_bgp_2116_operativo', 'detalle_valencia_bgp_2116', 'BGP Mikrotik 2116'),
-                                self::buildItem('valencia_olt_swifts_operativa', 'detalle_valencia_olt_swifts', 'OLT Swifts'),
+                                self::buildItem('valencia_olt_swifts_operativa', 'detalle_valencia_olt_swifts', 'OLT'),
                                 self::buildItem('valencia_mikrotik_1036_operativo', 'detalle_valencia_mikrotik_1036', 'Mikrotik 1036'),
                                 self::buildItem('valencia_servidor_tv_operativo', 'detalle_valencia_servidor_tv', 'Servidor TV'),
                                 self::buildItem('valencia_modulador_ip_operativo', 'detalle_valencia_modulador_ip', 'Modulador IP'),
@@ -89,6 +89,116 @@ class ReportRegionalResource extends Resource
                             ]),
                     ])->columnSpanFull(),
 
+                Forms\Components\Section::make('Fallas de Canales de TV')
+                    ->schema([
+                        Forms\Components\Repeater::make('fallas_tv')
+                            ->label('Canales con Falla')
+                            ->schema([
+                                Forms\Components\Select::make('canal')
+                                    ->label('Canal')
+                                    ->options([
+                                        'Cartoon Network HD' => 'Cartoon Network HD',
+                                        'Cartoonito' => 'Cartoonito',
+                                        'Baby TV' => 'Baby TV',
+                                        'Tooncast' => 'Tooncast',
+                                        'Nickelodeon' => 'Nickelodeon',
+                                        'Nick Jr' => 'Nick Jr',
+                                        'Discovery Kids' => 'Discovery Kids',
+                                        'Disney Junior' => 'Disney Junior',
+                                        'Disney' => 'Disney',
+                                        'RCN HD' => 'RCN HD',
+                                        'CARACOL TV HD' => 'CARACOL TV HD',
+                                        'Intalnet TV' => 'Intalnet TV',
+                                        'Discovery Science' => 'Discovery Science',
+                                        'Discovery H&H HD' => 'Discovery H&H HD',
+                                        'Discovery Turbo' => 'Discovery Turbo',
+                                        'Discovery HD' => 'Discovery HD',
+                                        'Investigation Discovery' => 'Investigation Discovery',
+                                        'Cinecanal' => 'Cinecanal',
+                                        'STAR CHANNEL HD' => 'STAR CHANNEL HD',
+                                        'TNT' => 'TNT',
+                                        'TNT Series HD' => 'TNT Series HD',
+                                        'TNT Novelas' => 'TNT Novelas',
+                                        'Las Estrellas' => 'Las Estrellas',
+                                        'Comedy Central HD' => 'Comedy Central HD',
+                                        'Food Network' => 'Food Network',
+                                        'Space' => 'Space',
+                                        'Distrito Comedia' => 'Distrito Comedia',
+                                        'TL Novelas' => 'TL Novelas',
+                                        'Mariavision' => 'Mariavision',
+                                        'ENLACE' => 'ENLACE',
+                                        'EWTN' => 'EWTN',
+                                        'CRISTOVISION' => 'CRISTOVISION',
+                                        'ESPN HD' => 'ESPN HD',
+                                        'ESPN 2 HD' => 'ESPN 2 HD',
+                                        'ESPN 3' => 'ESPN 3',
+                                        'ESPN 4 HD' => 'ESPN 4 HD',
+                                        'ESPN 5 HD' => 'ESPN 5 HD',
+                                        'ESPN 6 HD' => 'ESPN 6 HD',
+                                        'ESPN 7 HD' => 'ESPN 7 HD',
+                                        'Telepacifico' => 'Telepacifico',
+                                        'Adult Swim' => 'Adult Swim',
+                                        'CANAL INSTITUCIONAL' => 'CANAL INSTITUCIONAL',
+                                        'City TV' => 'City TV',
+                                        'Teleantioquia' => 'Teleantioquia',
+                                        'TRO' => 'TRO',
+                                        'Canal del Congreso' => 'Canal del Congreso',
+                                        'Trece' => 'Trece',
+                                        'Zoom' => 'Zoom',
+                                        'Canal Capital' => 'Canal Capital',
+                                        'Telecafe' => 'Telecafe',
+                                        'Telesur' => 'Telesur',
+                                        'DW' => 'DW',
+                                        'Teleislas' => 'Teleislas',
+                                        'SENAL COLOMBIA' => 'SENAL COLOMBIA',
+                                        'TELECARIBE' => 'TELECARIBE',
+                                        'CANAL 1' => 'CANAL 1',
+                                        'Sony Movies' => 'Sony Movies',
+                                        'OROMAR TV' => 'OROMAR TV',
+                                        'De Pelicula' => 'De Pelicula',
+                                        'USA SD' => 'USA SD',
+                                        'E! HD' => 'E! HD',
+                                        'Animal Planet' => 'Animal Planet',
+                                        'NAT GEO' => 'NAT GEO',
+                                        'AXN HD' => 'AXN HD',
+                                        'Sony HD' => 'Sony HD',
+                                        'Studio Universal HD' => 'Studio Universal HD',
+                                        'UNIVERSAL CHANNEL HD' => 'UNIVERSAL CHANNEL HD',
+                                        'FX Colombia' => 'FX Colombia',
+                                        'Turner Classic Movies TCM' => 'Turner Classic Movies TCM',
+                                        'Golden Edge' => 'Golden Edge',
+                                        'Golden Latino' => 'Golden Latino',
+                                        'CNN International' => 'CNN International',
+                                        'CNN Espanol' => 'CNN Espanol',
+                                        'Home & Garden TV' => 'Home & Garden TV',
+                                        'Lifetime' => 'Lifetime',
+                                        'History 2 HD' => 'History 2 HD',
+                                        'History Channel' => 'History Channel',
+                                        'Telemundo' => 'Telemundo',
+                                        'A&E' => 'A&E',
+                                        'TLC' => 'TLC',
+                                        'ABN' => 'ABN',
+                                        'Univision Latino' => 'Univision Latino',
+                                        'FMH Movies' => 'FMH Movies',
+                                        'HTV' => 'HTV',
+                                        'MTV' => 'MTV',
+                                        'Bandamax' => 'Bandamax',
+                                        'TELEHIT' => 'TELEHIT',
+                                        'TELEHIT MUSICA' => 'TELEHIT MUSICA'
+                                    ])
+                                    ->searchable()
+                                    ->required()
+                                    ->columnSpan(1),
+                                Forms\Components\TextInput::make('observacion')
+                                    ->label('Observaciones de la falla')
+                                    ->required()
+                                    ->columnSpan(2),
+                            ])
+                            ->columns(3)
+                            ->defaultItems(0)
+                            ->addActionLabel('Agregar Falla de Canal'),
+                    ])
+                    ->columnSpanFull(),
 
                 Forms\Components\Textarea::make('observaciones_generales')
                     ->label('Observaciones Generales')

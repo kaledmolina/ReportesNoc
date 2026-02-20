@@ -73,14 +73,18 @@ class ReportResource extends Resource
                                     ])
                                 ])
                                 ->default([
-                                    ['nombre' => 'Concentrador 1', 'estado' => true], ['nombre' => 'Concentrador 2', 'estado' => true],
-                                    ['nombre' => 'Concentrador 3', 'estado' => true], ['nombre' => 'Concentrador 4', 'estado' => true],
-                                    ['nombre' => 'Concentrador 5', 'estado' => true], ['nombre' => 'Concentrador 6', 'estado' => true],                                    
-                                    ['nombre' => 'Visión Total', 'estado' => true], ['nombre' => 'Visión Total 28', 'estado' => true],
+                                    ['nombre' => 'Concentrador 1', 'estado' => true],
+                                    ['nombre' => 'Concentrador 2', 'estado' => true],
+                                    ['nombre' => 'Concentrador 3', 'estado' => true],
+                                    ['nombre' => 'Concentrador 4', 'estado' => true],
+                                    ['nombre' => 'Concentrador 5', 'estado' => true],
+                                    ['nombre' => 'Concentrador 6', 'estado' => true],
+                                    ['nombre' => 'Visión Total', 'estado' => true],
+                                    ['nombre' => 'Visión Total 28', 'estado' => true],
                                 ])
                                 ->columns(1)
                                 ->collapsible()
-                                ->itemLabel(fn (array $state): ?string => $state['nombre'] ?? null),
+                                ->itemLabel(fn(array $state): ?string => $state['nombre'] ?? null),
 
                             // Columna 2: Proveedores
                             Forms\Components\Repeater::make('lista_proveedores')
@@ -94,10 +98,12 @@ class ReportResource extends Resource
                                     ])
                                 ])
                                 ->default([
-                                    ['nombre' => 'Ufinet', 'estado' => true], ['nombre' => 'Cirion', 'estado' => true], ['nombre' => 'Somos', 'estado' => true],
+                                    ['nombre' => 'Ufinet', 'estado' => true],
+                                    ['nombre' => 'Cirion', 'estado' => true],
+                                    ['nombre' => 'Somos', 'estado' => true],
                                 ])
                                 ->collapsible()
-                                ->itemLabel(fn (array $state): ?string => $state['nombre'] ?? null),
+                                ->itemLabel(fn(array $state): ?string => $state['nombre'] ?? null),
                         ]),
                     ]),
 
@@ -110,7 +116,7 @@ class ReportResource extends Resource
                     ->collapsible()
                     ->schema([
                         Forms\Components\Grid::make(2)->schema([
-                            
+
                             // --- OLT MAIN ---
                             Forms\Components\Section::make('OLT Montería (Main)')
                                 ->icon('heroicon-o-cpu-chip')
@@ -122,7 +128,7 @@ class ReportResource extends Resource
                                         ->placeholder('29')
                                         ->suffix('°C')
                                         ->required(),
-                                    
+
                                     Forms\Components\Repeater::make('olt_monteria_detalle')
                                         ->label('Detalle Tarjetas')
                                         ->defaultItems(0)
@@ -135,7 +141,7 @@ class ReportResource extends Resource
                                                     ->required()
                                                     ->columnSpan(4)
                                                     ->live(),
-                                                
+
                                                 Forms\Components\Toggle::make('estado')
                                                     ->label('Óptimo')
                                                     ->default(false)
@@ -144,19 +150,22 @@ class ReportResource extends Resource
                                                     ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, ?string $state) {
                                                         if ($state === false) {
                                                             $tarjeta = $get('tarjeta');
-                                                            $puertosForm = array_map('strval', (array)($get('puertos') ?? []));
-                                                            if (!$tarjeta) return;
+                                                            $puertosForm = array_map('strval', (array) ($get('puertos') ?? []));
+                                                            if (!$tarjeta)
+                                                                return;
 
                                                             $existe = Incident::where('tipo_falla', 'falla_olt')
                                                                 ->where('olt_nombre', 'Main')
                                                                 ->where('estado', '!=', 'resuelto')
                                                                 ->get()
                                                                 ->contains(function ($inc) use ($tarjeta, $puertosForm) {
-                                                                    foreach($inc->olt_afectacion ?? [] as $afec) {
-                                                                        if ((string)($afec['tarjeta'] ?? '') === (string)$tarjeta) {
-                                                                            $puertosInc = array_map('strval', (array)($afec['puertos'] ?? []));
-                                                                            if (empty($puertosForm) && empty($puertosInc)) return true;
-                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0) return true;
+                                                                    foreach ($inc->olt_afectacion ?? [] as $afec) {
+                                                                        if ((string) ($afec['tarjeta'] ?? '') === (string) $tarjeta) {
+                                                                            $puertosInc = array_map('strval', (array) ($afec['puertos'] ?? []));
+                                                                            if (empty($puertosForm) && empty($puertosInc))
+                                                                                return true;
+                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0)
+                                                                                return true;
                                                                         }
                                                                     }
                                                                     return false;
@@ -180,16 +189,19 @@ class ReportResource extends Resource
                                                     ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set) {
                                                         if ($get('estado') === false) {
                                                             $tarjeta = $get('tarjeta');
-                                                            $puertosForm = array_map('strval', (array)($get('puertos') ?? []));
-                                                            if (!$tarjeta) return;
-                                                            
+                                                            $puertosForm = array_map('strval', (array) ($get('puertos') ?? []));
+                                                            if (!$tarjeta)
+                                                                return;
+
                                                             $existe = Incident::where('tipo_falla', 'falla_olt')->where('olt_nombre', 'Main')->where('estado', '!=', 'resuelto')->get()
                                                                 ->contains(function ($inc) use ($tarjeta, $puertosForm) {
-                                                                    foreach($inc->olt_afectacion ?? [] as $afec) {
-                                                                        if ((string)($afec['tarjeta'] ?? '') === (string)$tarjeta) {
-                                                                            $puertosInc = array_map('strval', (array)($afec['puertos'] ?? []));
-                                                                            if (empty($puertosForm) && empty($puertosInc)) return true;
-                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0) return true;
+                                                                    foreach ($inc->olt_afectacion ?? [] as $afec) {
+                                                                        if ((string) ($afec['tarjeta'] ?? '') === (string) $tarjeta) {
+                                                                            $puertosInc = array_map('strval', (array) ($afec['puertos'] ?? []));
+                                                                            if (empty($puertosForm) && empty($puertosInc))
+                                                                                return true;
+                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0)
+                                                                                return true;
                                                                         }
                                                                     }
                                                                     return false;
@@ -220,22 +232,28 @@ class ReportResource extends Resource
                                                             $puertos = $get('puertos') ?? [];
                                                             $responsibleId = $data['responsible_id'];
 
-                                                            if (!$tarjeta) { Notification::make()->title('Selecciona tarjeta')->danger()->send(); return; }
+                                                            if (!$tarjeta) {
+                                                                Notification::make()->title('Selecciona tarjeta')->danger()->send();
+                                                                return;
+                                                            }
 
                                                             if ($livewire instanceof \Filament\Resources\Pages\CreateRecord) {
                                                                 Notification::make()->title('Ticket en Cola')->body('Se creará al guardar.')->success()->send();
                                                                 $set('incidente_vinculado', true);
                                                                 $set('responsible_id', $responsibleId);
                                                             } else {
-                                                                $reporte = $livewire->record; 
+                                                                $reporte = $livewire->record;
                                                                 $incident = Incident::create([
-                                                                    'report_id' => $reporte->id, 'tipo_falla' => 'falla_olt', 'olt_nombre' => 'Main',
+                                                                    'report_id' => $reporte->id,
+                                                                    'tipo_falla' => 'falla_olt',
+                                                                    'olt_nombre' => 'Main',
                                                                     'olt_afectacion' => [['tarjeta' => $tarjeta, 'puertos' => $puertos]],
-                                                                    'barrios' => 'N/A (Auto)', 'estado' => 'pendiente',
+                                                                    'barrios' => 'N/A (Auto)',
+                                                                    'estado' => 'pendiente',
                                                                     'descripcion' => 'Generado manualmente.',
                                                                     'identificador' => "OLT Main - T{$tarjeta}"
                                                                 ]);
-                                                                
+
                                                                 $incident->responsibles()->attach($responsibleId, [
                                                                     'status' => 'pending',
                                                                     'assigned_by' => auth()->id(),
@@ -247,53 +265,62 @@ class ReportResource extends Resource
                                                             }
                                                         }),
                                                 ])
-                                                ->visible(function (Forms\Get $get) {
-                                                    if ($get('estado') === true) return false;
-                                                    if ($get('incidente_vinculado')) return false;
-
-                                                    $tarjeta = $get('tarjeta');
-                                                    $puertosForm = array_map('strval', (array)($get('puertos') ?? []));
-
-                                                    if (!$tarjeta) return false;
-
-                                                    $existe = Incident::where('tipo_falla', 'falla_olt')
-                                                        ->where('olt_nombre', 'Main')
-                                                        ->where('estado', '!=', 'resuelto')
-                                                        ->get()
-                                                        ->contains(function ($inc) use ($tarjeta, $puertosForm) {
-                                                            foreach($inc->olt_afectacion ?? [] as $afec) {
-                                                                if ((string)($afec['tarjeta'] ?? '') === (string)$tarjeta) {
-                                                                    $puertosInc = array_map('strval', (array)($afec['puertos'] ?? []));
-                                                                    if (empty($puertosForm) && empty($puertosInc)) return true;
-                                                                    if (count(array_intersect($puertosForm, $puertosInc)) > 0) return true;
-                                                                }
-                                                            }
+                                                    ->visible(function (Forms\Get $get) {
+                                                        if ($get('estado') === true)
                                                             return false;
-                                                        });
-                                                    
-                                                    return !$existe;
-                                                })
-                                                ->columnSpan(12),
+                                                        if ($get('incidente_vinculado'))
+                                                            return false;
+
+                                                        $tarjeta = $get('tarjeta');
+                                                        $puertosForm = array_map('strval', (array) ($get('puertos') ?? []));
+
+                                                        if (!$tarjeta)
+                                                            return false;
+
+                                                        $existe = Incident::where('tipo_falla', 'falla_olt')
+                                                            ->where('olt_nombre', 'Main')
+                                                            ->where('estado', '!=', 'resuelto')
+                                                            ->get()
+                                                            ->contains(function ($inc) use ($tarjeta, $puertosForm) {
+                                                                foreach ($inc->olt_afectacion ?? [] as $afec) {
+                                                                    if ((string) ($afec['tarjeta'] ?? '') === (string) $tarjeta) {
+                                                                        $puertosInc = array_map('strval', (array) ($afec['puertos'] ?? []));
+                                                                        if (empty($puertosForm) && empty($puertosInc))
+                                                                            return true;
+                                                                        if (count(array_intersect($puertosForm, $puertosInc)) > 0)
+                                                                            return true;
+                                                                    }
+                                                                }
+                                                                return false;
+                                                            });
+
+                                                        return !$existe;
+                                                    })
+                                                    ->columnSpan(12),
 
                                                 Forms\Components\Placeholder::make('aviso_reportado')
                                                     ->label('')
                                                     ->content('✅ Ticket de incidente ya existente para estos puertos.')
                                                     ->visible(function (Forms\Get $get) {
-                                                        if ($get('estado') === true) return false;
+                                                        if ($get('estado') === true)
+                                                            return false;
                                                         $tarjeta = $get('tarjeta');
-                                                        $puertosForm = array_map('strval', (array)($get('puertos') ?? []));
-                                                        if (!$tarjeta) return false;
+                                                        $puertosForm = array_map('strval', (array) ($get('puertos') ?? []));
+                                                        if (!$tarjeta)
+                                                            return false;
 
                                                         return Incident::where('tipo_falla', 'falla_olt')
                                                             ->where('olt_nombre', 'Main')
                                                             ->where('estado', '!=', 'resuelto')
                                                             ->get()
                                                             ->contains(function ($inc) use ($tarjeta, $puertosForm) {
-                                                                foreach($inc->olt_afectacion ?? [] as $afec) {
-                                                                    if ((string)($afec['tarjeta'] ?? '') === (string)$tarjeta) {
-                                                                        $puertosInc = array_map('strval', (array)($afec['puertos'] ?? []));
-                                                                        if (empty($puertosForm) && empty($puertosInc)) return true;
-                                                                        if (count(array_intersect($puertosForm, $puertosInc)) > 0) return true;
+                                                                foreach ($inc->olt_afectacion ?? [] as $afec) {
+                                                                    if ((string) ($afec['tarjeta'] ?? '') === (string) $tarjeta) {
+                                                                        $puertosInc = array_map('strval', (array) ($afec['puertos'] ?? []));
+                                                                        if (empty($puertosForm) && empty($puertosInc))
+                                                                            return true;
+                                                                        if (count(array_intersect($puertosForm, $puertosInc)) > 0)
+                                                                            return true;
                                                                     }
                                                                 }
                                                                 return false;
@@ -305,13 +332,13 @@ class ReportResource extends Resource
                                                 Forms\Components\Placeholder::make('aviso_cola')
                                                     ->label('')
                                                     ->content('🕒 Ticket programado para creación.')
-                                                    ->visible(fn (Forms\Get $get) => $get('incidente_vinculado') === true && $get('estado') === false)
+                                                    ->visible(fn(Forms\Get $get) => $get('incidente_vinculado') === true && $get('estado') === false)
                                                     ->extraAttributes(['class' => 'text-blue-600 font-bold text-xs bg-blue-50 p-2 rounded'])
                                                     ->columnSpan(12),
 
                                                 Forms\Components\Hidden::make('incidente_vinculado')->default(false),
                                             ])
-                                        ])->collapsed()->itemLabel(fn ($state) => 'Tarjeta ' . ($state['tarjeta'] ?? '?')),
+                                        ])->collapsed()->itemLabel(fn($state) => 'Tarjeta ' . ($state['tarjeta'] ?? '?')),
                                 ]),
 
                             // --- OLT BACKUP ---
@@ -320,7 +347,7 @@ class ReportResource extends Resource
                                 ->compact()
                                 ->schema([
                                     Forms\Components\TextInput::make('temp_olt_backup')->label('Temperatura')->numeric()->placeholder('27')->suffix('°C')->required(),
-                                    
+
                                     Forms\Components\Repeater::make('olt_backup_detalle')
                                         ->label('Detalle Tarjetas')
                                         ->defaultItems(0)
@@ -332,19 +359,22 @@ class ReportResource extends Resource
                                                     ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, ?string $state) {
                                                         if ($state === false) {
                                                             $tarjeta = $get('tarjeta');
-                                                            $puertosForm = array_map('strval', (array)($get('puertos') ?? []));
-                                                            if (!$tarjeta) return;
+                                                            $puertosForm = array_map('strval', (array) ($get('puertos') ?? []));
+                                                            if (!$tarjeta)
+                                                                return;
 
                                                             $existe = Incident::where('tipo_falla', 'falla_olt')
                                                                 ->where('olt_nombre', 'Backup')
                                                                 ->where('estado', '!=', 'resuelto')
                                                                 ->get()
                                                                 ->contains(function ($inc) use ($tarjeta, $puertosForm) {
-                                                                    foreach($inc->olt_afectacion ?? [] as $afec) {
-                                                                        if ((string)($afec['tarjeta'] ?? '') === (string)$tarjeta) {
-                                                                            $puertosInc = array_map('strval', (array)($afec['puertos'] ?? []));
-                                                                            if (empty($puertosForm) && empty($puertosInc)) return true;
-                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0) return true;
+                                                                    foreach ($inc->olt_afectacion ?? [] as $afec) {
+                                                                        if ((string) ($afec['tarjeta'] ?? '') === (string) $tarjeta) {
+                                                                            $puertosInc = array_map('strval', (array) ($afec['puertos'] ?? []));
+                                                                            if (empty($puertosForm) && empty($puertosInc))
+                                                                                return true;
+                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0)
+                                                                                return true;
                                                                         }
                                                                     }
                                                                     return false;
@@ -368,16 +398,19 @@ class ReportResource extends Resource
                                                     ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set) {
                                                         if ($get('estado') === false) {
                                                             $tarjeta = $get('tarjeta');
-                                                            $puertosForm = array_map('strval', (array)($get('puertos') ?? []));
-                                                            if (!$tarjeta) return;
-                                                            
+                                                            $puertosForm = array_map('strval', (array) ($get('puertos') ?? []));
+                                                            if (!$tarjeta)
+                                                                return;
+
                                                             $existe = Incident::where('tipo_falla', 'falla_olt')->where('olt_nombre', 'Backup')->where('estado', '!=', 'resuelto')->get()
                                                                 ->contains(function ($inc) use ($tarjeta, $puertosForm) {
-                                                                    foreach($inc->olt_afectacion ?? [] as $afec) {
-                                                                        if ((string)($afec['tarjeta'] ?? '') === (string)$tarjeta) {
-                                                                            $puertosInc = array_map('strval', (array)($afec['puertos'] ?? []));
-                                                                            if (empty($puertosForm) && empty($puertosInc)) return true;
-                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0) return true;
+                                                                    foreach ($inc->olt_afectacion ?? [] as $afec) {
+                                                                        if ((string) ($afec['tarjeta'] ?? '') === (string) $tarjeta) {
+                                                                            $puertosInc = array_map('strval', (array) ($afec['puertos'] ?? []));
+                                                                            if (empty($puertosForm) && empty($puertosInc))
+                                                                                return true;
+                                                                            if (count(array_intersect($puertosForm, $puertosInc)) > 0)
+                                                                                return true;
                                                                         }
                                                                     }
                                                                     return false;
@@ -387,7 +420,7 @@ class ReportResource extends Resource
                                                     }),
 
                                                 Forms\Components\TextInput::make('detalle')->label('Observación')->placeholder('Falla...')->columnSpan(12),
-                                                
+
                                                 Forms\Components\Hidden::make('responsible_id'),
 
                                                 Forms\Components\Actions::make([
@@ -410,9 +443,10 @@ class ReportResource extends Resource
                                                                 $set('incidente_vinculado', true);
                                                                 $set('responsible_id', $responsibleId);
                                                             } else {
-                                                                $tarjeta = $get('tarjeta'); $puertos = $get('puertos') ?? [];
-                                                                $incident = Incident::create([ 'report_id' => $livewire->record->id, 'tipo_falla' => 'falla_olt', 'olt_nombre' => 'Backup', 'olt_afectacion' => [['tarjeta' => $tarjeta, 'puertos' => $puertos]], 'barrios' => 'N/A', 'estado' => 'pendiente', 'descripcion' => 'Auto-generado OLT Backup.', 'identificador' => "OLT Backup - T{$tarjeta}" ]);
-                                                                
+                                                                $tarjeta = $get('tarjeta');
+                                                                $puertos = $get('puertos') ?? [];
+                                                                $incident = Incident::create(['report_id' => $livewire->record->id, 'tipo_falla' => 'falla_olt', 'olt_nombre' => 'Backup', 'olt_afectacion' => [['tarjeta' => $tarjeta, 'puertos' => $puertos]], 'barrios' => 'N/A', 'estado' => 'pendiente', 'descripcion' => 'Auto-generado OLT Backup.', 'identificador' => "OLT Backup - T{$tarjeta}"]);
+
                                                                 $incident->responsibles()->attach($responsibleId, [
                                                                     'status' => 'pending',
                                                                     'assigned_by' => auth()->id(),
@@ -424,30 +458,36 @@ class ReportResource extends Resource
                                                             }
                                                         }),
                                                 ])
-                                                ->visible(function (Forms\Get $get) {
-                                                    if ($get('estado') === true) return false;
-                                                    if ($get('incidente_vinculado')) return false;
-                                                    $tarjeta = $get('tarjeta'); $puertosForm = array_map('strval', (array)($get('puertos') ?? []));
-                                                    if (!$tarjeta) return false;
+                                                    ->visible(function (Forms\Get $get) {
+                                                        if ($get('estado') === true)
+                                                            return false;
+                                                        if ($get('incidente_vinculado'))
+                                                            return false;
+                                                        $tarjeta = $get('tarjeta');
+                                                        $puertosForm = array_map('strval', (array) ($get('puertos') ?? []));
+                                                        if (!$tarjeta)
+                                                            return false;
 
-                                                    return !Incident::where('tipo_falla', 'falla_olt')->where('olt_nombre', 'Backup')->where('estado', '!=', 'resuelto')->get()->contains(function ($inc) use ($tarjeta, $puertosForm) {
-                                                        foreach($inc->olt_afectacion ?? [] as $afec) {
-                                                            if ((string)($afec['tarjeta'] ?? '') === (string)$tarjeta) {
-                                                                $puertosInc = array_map('strval', (array)($afec['puertos'] ?? []));
-                                                                if (empty($puertosForm) && empty($puertosInc)) return true;
-                                                                if (count(array_intersect($puertosForm, $puertosInc)) > 0) return true;
+                                                        return !Incident::where('tipo_falla', 'falla_olt')->where('olt_nombre', 'Backup')->where('estado', '!=', 'resuelto')->get()->contains(function ($inc) use ($tarjeta, $puertosForm) {
+                                                            foreach ($inc->olt_afectacion ?? [] as $afec) {
+                                                                if ((string) ($afec['tarjeta'] ?? '') === (string) $tarjeta) {
+                                                                    $puertosInc = array_map('strval', (array) ($afec['puertos'] ?? []));
+                                                                    if (empty($puertosForm) && empty($puertosInc))
+                                                                        return true;
+                                                                    if (count(array_intersect($puertosForm, $puertosInc)) > 0)
+                                                                        return true;
+                                                                }
                                                             }
-                                                        }
-                                                        return false;
-                                                    });
-                                                })
-                                                ->columnSpan(12),
-                                                
-                                                Forms\Components\Placeholder::make('aviso_reportado_backup')->label('')->content('✅ Ticket de incidente ya existente para estos puertos.')->visible(fn (Forms\Get $get) => $get('estado') === false && Incident::where('tipo_falla', 'falla_olt')->where('olt_nombre', 'Backup')->where('estado', '!=', 'resuelto')->get()->contains(fn ($inc) => collect($inc->olt_afectacion ?? [])->contains(fn($afec) => ($afec['tarjeta']??null) == $get('tarjeta') && count(array_intersect($get('puertos')??[], $afec['puertos']??[]))>0)))->extraAttributes(['class' => 'text-green-600 font-bold text-sm bg-green-50 p-2 rounded border border-green-200'])->columnSpan(12),
-                                                Forms\Components\Placeholder::make('aviso_cola')->label('')->content('🕒 Ticket programado.')->visible(fn (Forms\Get $get) => $get('incidente_vinculado') === true && $get('estado') === false)->extraAttributes(['class' => 'text-blue-600 font-bold text-xs bg-blue-50 p-2 rounded'])->columnSpan(12),
+                                                            return false;
+                                                        });
+                                                    })
+                                                    ->columnSpan(12),
+
+                                                Forms\Components\Placeholder::make('aviso_reportado_backup')->label('')->content('✅ Ticket de incidente ya existente para estos puertos.')->visible(fn(Forms\Get $get) => $get('estado') === false && Incident::where('tipo_falla', 'falla_olt')->where('olt_nombre', 'Backup')->where('estado', '!=', 'resuelto')->get()->contains(fn($inc) => collect($inc->olt_afectacion ?? [])->contains(fn($afec) => ($afec['tarjeta'] ?? null) == $get('tarjeta') && count(array_intersect($get('puertos') ?? [], $afec['puertos'] ?? [])) > 0)))->extraAttributes(['class' => 'text-green-600 font-bold text-sm bg-green-50 p-2 rounded border border-green-200'])->columnSpan(12),
+                                                Forms\Components\Placeholder::make('aviso_cola')->label('')->content('🕒 Ticket programado.')->visible(fn(Forms\Get $get) => $get('incidente_vinculado') === true && $get('estado') === false)->extraAttributes(['class' => 'text-blue-600 font-bold text-xs bg-blue-50 p-2 rounded'])->columnSpan(12),
                                                 Forms\Components\Hidden::make('incidente_vinculado')->default(false),
                                             ])
-                                        ])->collapsed()->itemLabel(fn ($state) => 'Tarjeta ' . ($state['tarjeta'] ?? '?')),
+                                        ])->collapsed()->itemLabel(fn($state) => 'Tarjeta ' . ($state['tarjeta'] ?? '?')),
                                 ]),
                         ]),
                     ]),
@@ -462,7 +502,7 @@ class ReportResource extends Resource
                     ->schema([
                         Forms\Components\Grid::make(1)->schema([
                             // Forms\Components\TextInput::make('tv_canales_activos')->label('Canales Activos')->default(90)->required(),
-                            Forms\Components\TextInput::make('tv_canales_total')->label('Total Grilla')->default(92)->readOnly(),
+                            Forms\Components\TextInput::make('tv_canales_total')->label('Total Grilla')->default(90)->readOnly(),
                         ]),
                         Forms\Components\TagsInput::make('tv_canales_offline')
                             ->label('Canales Offline')
@@ -470,10 +510,14 @@ class ReportResource extends Resource
                             ->color('danger')
                             ->live()
                             ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, $state) {
-                                if (empty($state)) { $set('tv_ticket_existente', false); return; }
-                                $existe = Incident::where('tipo_falla', 'falla_tv')->where('estado', '!=', 'resuelto')->get()->contains(fn ($inc) => count(array_intersect($state, $inc->tv_canales_afectados ?? [])) > 0);
+                                if (empty($state)) {
+                                    $set('tv_ticket_existente', false);
+                                    return;
+                                }
+                                $existe = Incident::where('tipo_falla', 'falla_tv')->where('estado', '!=', 'resuelto')->get()->contains(fn($inc) => count(array_intersect($state, $inc->tv_canales_afectados ?? [])) > 0);
                                 $set('tv_ticket_existente', $existe);
-                                if ($existe) Notification::make()->title('Aviso')->body('Canales con ticket abierto.')->info()->send();
+                                if ($existe)
+                                    Notification::make()->title('Aviso')->body('Canales con ticket abierto.')->info()->send();
                             }),
 
                         Forms\Components\Actions::make([
@@ -491,7 +535,10 @@ class ReportResource extends Resource
                                     $canales = $get('tv_canales_offline');
                                     $responsibleId = $data['responsible_id'];
 
-                                    if (empty($canales)) { Notification::make()->title('Selecciona canales')->danger()->send(); return; }
+                                    if (empty($canales)) {
+                                        Notification::make()->title('Selecciona canales')->danger()->send();
+                                        return;
+                                    }
 
                                     if ($livewire instanceof \Filament\Resources\Pages\CreateRecord) {
                                         Notification::make()->title('Ticket en Cola')->body('Se creará al guardar.')->success()->send();
@@ -499,8 +546,8 @@ class ReportResource extends Resource
                                         $set('tv_responsible_id', $responsibleId);
                                     } else {
                                         $reporte = $livewire->record;
-                                        $incident = Incident::create([ 'report_id' => $reporte->id, 'tipo_falla' => 'falla_tv', 'tv_canales_afectados' => $canales, 'barrios' => 'General', 'estado' => 'pendiente', 'descripcion' => 'Falla TV Manual.', 'identificador' => 'Falla TV' ]);
-                                        
+                                        $incident = Incident::create(['report_id' => $reporte->id, 'tipo_falla' => 'falla_tv', 'tv_canales_afectados' => $canales, 'barrios' => 'General', 'estado' => 'pendiente', 'descripcion' => 'Falla TV Manual.', 'identificador' => 'Falla TV']);
+
                                         $incident->responsibles()->attach($responsibleId, [
                                             'status' => 'pending',
                                             'assigned_by' => auth()->id(),
@@ -508,14 +555,14 @@ class ReportResource extends Resource
                                         ]);
 
                                         Notification::make()->title('Ticket TV Creado')->success()->send();
-                                        $set('tv_ticket_existente', true); 
+                                        $set('tv_ticket_existente', true);
                                     }
                                 }),
-                        ])->visible(fn (Forms\Get $get) => !empty($get('tv_canales_offline')) && !$get('tv_ticket_existente') && !$get('tv_ticket_en_cola')),
+                        ])->visible(fn(Forms\Get $get) => !empty($get('tv_canales_offline')) && !$get('tv_ticket_existente') && !$get('tv_ticket_en_cola')),
 
-                        Forms\Components\Placeholder::make('aviso_tv_existe')->label('')->content('✅ Ticket existente.')->visible(fn (Forms\Get $get) => $get('tv_ticket_existente') === true)->extraAttributes(['class' => 'text-green-600 font-bold text-xs bg-green-50 p-2 rounded']),
-                        Forms\Components\Placeholder::make('aviso_tv_cola')->label('')->content('🕒 Ticket TV programado.')->visible(fn (Forms\Get $get) => $get('tv_ticket_en_cola') === true)->extraAttributes(['class' => 'text-blue-600 font-bold text-xs bg-blue-50 p-2 rounded']),
-                        
+                        Forms\Components\Placeholder::make('aviso_tv_existe')->label('')->content('✅ Ticket existente.')->visible(fn(Forms\Get $get) => $get('tv_ticket_existente') === true)->extraAttributes(['class' => 'text-green-600 font-bold text-xs bg-green-50 p-2 rounded']),
+                        Forms\Components\Placeholder::make('aviso_tv_cola')->label('')->content('🕒 Ticket TV programado.')->visible(fn(Forms\Get $get) => $get('tv_ticket_en_cola') === true)->extraAttributes(['class' => 'text-blue-600 font-bold text-xs bg-blue-50 p-2 rounded']),
+
                         Forms\Components\Hidden::make('tv_ticket_existente')->default(false)->dehydrated(false),
                         Forms\Components\Hidden::make('tv_ticket_en_cola')->default(false)->dehydrated(false),
                         Forms\Components\Hidden::make('tv_responsible_id'),
@@ -540,7 +587,7 @@ class ReportResource extends Resource
                                         ->required()
                                         ->readOnly() // Nombres fijos para que no los cambien
                                         ->columnSpan(4),
-                                    
+
                                     Forms\Components\Toggle::make('estado')
                                         ->label('Operativo')
                                         ->default(true)
@@ -604,33 +651,34 @@ class ReportResource extends Resource
                             ->label('Listado de Incidentes')
                             ->defaultItems(0)
                             ->collapsible()
-                            ->itemLabel(fn (array $state): ?string => $state['identificador'] ?? ($state['tipo_falla'] ?? 'Incidente'))
+                            ->itemLabel(fn(array $state): ?string => $state['identificador'] ?? ($state['tipo_falla'] ?? 'Incidente'))
                             ->schema([
                                 Forms\Components\Select::make('tipo_falla')->options([
-                                    'falla_olt' => '📡 Falla en OLT', 'falla_tv' => '📺 Falla TV',/* 'fibra' => '✂️ Fibra',
-                                    'energia' => '⚡ Energía', 
-                                    'equipo_alarmado' => '🚨 Equipo', 
-                                    'mantenimiento' => '🛠️ Mant.', 
-                                    */
-                                ])->required()->live()->afterStateUpdated(fn (Forms\Set $set) => $set('identificador', null))->columnSpanFull(),
-                                
-                                Forms\Components\Group::make()->visible(fn (Forms\Get $get) => $get('tipo_falla') === 'falla_olt')->schema([
+                                    'falla_olt' => '📡 Falla en OLT',
+                                    'falla_tv' => '📺 Falla TV',/* 'fibra' => '✂️ Fibra',
+'energia' => '⚡ Energía', 
+'equipo_alarmado' => '🚨 Equipo', 
+'mantenimiento' => '🛠️ Mant.', 
+*/
+                                ])->required()->live()->afterStateUpdated(fn(Forms\Set $set) => $set('identificador', null))->columnSpanFull(),
+
+                                Forms\Components\Group::make()->visible(fn(Forms\Get $get) => $get('tipo_falla') === 'falla_olt')->schema([
                                     Forms\Components\Grid::make(2)->schema([
-                                        Forms\Components\Select::make('olt_nombre')->options(['Main'=>'Main','Backup'=>'Backup'])->required(),
+                                        Forms\Components\Select::make('olt_nombre')->options(['Main' => 'Main', 'Backup' => 'Backup'])->required(),
                                         Forms\Components\Repeater::make('olt_afectacion')->label('Tarjetas')->schema([
                                             Forms\Components\Grid::make(2)->schema([
-                                                Forms\Components\Select::make('tarjeta')->options(array_combine(range(1,17), range(1,17)))->required(),
-                                                Forms\Components\Select::make('puertos')->multiple()->options(array_combine(range(1,16), range(1,16)))->required(),
+                                                Forms\Components\Select::make('tarjeta')->options(array_combine(range(1, 17), range(1, 17)))->required(),
+                                                Forms\Components\Select::make('puertos')->multiple()->options(array_combine(range(1, 16), range(1, 16)))->required(),
                                             ])
                                         ])->columnSpan(2)->grid(1),
                                     ])
                                 ]),
-                                Forms\Components\Select::make('tv_canales_afectados')->multiple()->searchable()->options(CanalesHelper::getLista())->visible(fn ($get) => $get('tipo_falla') === 'falla_tv'),
-                                Forms\Components\TextInput::make('identificador')->required()->visible(fn ($get) => !in_array($get('tipo_falla'), ['falla_olt', 'falla_tv']))->distinct()->validationAttribute('Equipo')->hint('No duplicar'),
+                                Forms\Components\Select::make('tv_canales_afectados')->multiple()->searchable()->options(CanalesHelper::getLista())->visible(fn($get) => $get('tipo_falla') === 'falla_tv'),
+                                Forms\Components\TextInput::make('identificador')->required()->visible(fn($get) => !in_array($get('tipo_falla'), ['falla_olt', 'falla_tv']))->distinct()->validationAttribute('Equipo')->hint('No duplicar'),
                                 Forms\Components\TextInput::make('barrios')->required()->columnSpanFull(),
                                 Forms\Components\Grid::make(2)->schema([
                                     Forms\Components\TextInput::make('usuarios_afectados')->numeric(),
-                                    Forms\Components\Select::make('estado')->options(['pendiente'=>'Pendiente','resuelto'=>'Resuelto'])->default('pendiente')->required(),
+                                    Forms\Components\Select::make('estado')->options(['pendiente' => 'Pendiente', 'resuelto' => 'Resuelto'])->default('pendiente')->required(),
                                 ]),
                                 Forms\Components\Textarea::make('descripcion')->rows(2)->columnSpanFull(),
                             ])->columns(2),
@@ -645,7 +693,7 @@ class ReportResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('fecha')->date('d M Y')->sortable(),
                 Tables\Columns\TextColumn::make('created_at')->label('Hora')->dateTime('h:i A')->sortable()->toggleable(isToggledHiddenByDefault: false),
-                Tables\Columns\TextColumn::make('turno')->badge()->color(fn ($state) => match($state){'mañana'=>'warning','tarde'=>'info',default=>'gray'}),
+                Tables\Columns\TextColumn::make('turno')->badge()->color(fn($state) => match ($state) { 'mañana' => 'warning', 'tarde' => 'info', default => 'gray'}),
                 Tables\Columns\TextColumn::make('temp_olt_monteria')->label('OLT Main')->suffix('°C'),
                 Tables\Columns\TextColumn::make('incidents_count')->label('Tickets')->counts('incidents')->badge()->color('danger'),
             ])
@@ -653,7 +701,13 @@ class ReportResource extends Resource
             ->actions([Tables\Actions\EditAction::make()])
             ->bulkActions([Tables\Actions\BulkActionGroup::make([Tables\Actions\DeleteBulkAction::make()])]);
     }
-    
-    public static function getPages(): array { return ['index' => Pages\ListReports::route('/'), 'create' => Pages\CreateReport::route('/create'), 'edit' => Pages\EditReport::route('/{record}/edit')]; }
-    public static function getRelations(): array { return []; }
+
+    public static function getPages(): array
+    {
+        return ['index' => Pages\ListReports::route('/'), 'create' => Pages\CreateReport::route('/create'), 'edit' => Pages\EditReport::route('/{record}/edit')];
+    }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 }

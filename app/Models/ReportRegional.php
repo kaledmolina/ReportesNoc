@@ -33,6 +33,7 @@ class ReportRegional extends Model
         'photos_valencia' => 'array',
         'photos_tierralta' => 'array',
         'photos_san_pedro' => 'array',
+        'fallas_tv' => 'array',
     ];
 
     public function user(): BelongsTo
@@ -54,7 +55,7 @@ class ReportRegional extends Model
                     ->body('No se puede eliminar el reporte porque tiene incidentes asociados.')
                     ->danger()
                     ->send();
-                
+
                 return false;
             }
         });
