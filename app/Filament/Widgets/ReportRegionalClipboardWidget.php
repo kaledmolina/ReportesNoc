@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 class ReportRegionalClipboardWidget extends Widget
 {
     protected static string $view = 'filament.widgets.report-regional-clipboard-widget';
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {
@@ -31,7 +31,7 @@ class ReportRegionalClipboardWidget extends Widget
         }
 
         Carbon::setLocale('es');
-        $turnoTexto = match($report->turno) {
+        $turnoTexto = match ($report->turno) {
             'mañana' => 'primer',
             'tarde' => 'segundo',
             'noche' => 'tercer',
@@ -69,27 +69,41 @@ class ReportRegionalClipboardWidget extends Widget
 
         // NOVEDADES
         $text .= "NOVEDADES:\n";
+
+        if (!empty($report->fallas_tv)) {
+            $text .= "📺 Fallas de Canales de TV:\n";
+            foreach ($report->fallas_tv as $falla) {
+                $canal = $falla['canal'] ?? 'Desconocido';
+                $obs = $falla['observacion'] ?? 'Sin observación';
+                $text .= "- {$canal}: {$obs}\n";
+            }
+            $text .= "\n";
+        }
+
         if ($report->observaciones_generales) {
             $text .= "{$report->observaciones_generales}\n\n";
         }
 
-        foreach($report->incidents as $incident) {
+        foreach ($report->incidents as $incident) {
             if (!str_contains(strtolower($incident->descripcion ?? ''), 'desde reporte')) {
                 continue;
             }
-            $icon = match($incident->estado) { 'resuelto' => '✅', 'en_proceso' => '🟠', default => '🔴' };
+            $icon = match ($incident->estado) { 'resuelto' => '✅', 'en_proceso' => '🟠', default => '🔴'};
             $text .= "{$incident->identificador}: {$incident->descripcion} {$icon}\n";
         }
 
-        if ($report->incidents->isEmpty() && empty($report->observaciones_generales)) {
+        if ($report->incidents->isEmpty() && empty($report->observaciones_generales) && empty($report->fallas_tv)) {
             $text .= "Sin novedades adicionales reportadas.\n";
         }
 
         // ADJUNTOS
         $adjuntos = [];
-        if (!empty($report->photos_valencia)) $adjuntos = array_merge($adjuntos, $report->photos_valencia);
-        if (!empty($report->photos_tierralta)) $adjuntos = array_merge($adjuntos, $report->photos_tierralta);
-        if (!empty($report->photos_san_pedro)) $adjuntos = array_merge($adjuntos, $report->photos_san_pedro);
+        if (!empty($report->photos_valencia))
+            $adjuntos = array_merge($adjuntos, $report->photos_valencia);
+        if (!empty($report->photos_tierralta))
+            $adjuntos = array_merge($adjuntos, $report->photos_tierralta);
+        if (!empty($report->photos_san_pedro))
+            $adjuntos = array_merge($adjuntos, $report->photos_san_pedro);
 
         if (!empty($adjuntos)) {
             $text .= "\nAdjuntos:\n";
