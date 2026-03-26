@@ -45,6 +45,14 @@ class ReportRegionalResource extends Resource
                                 self::buildItem('valencia_modulador_ip_operativo', 'detalle_valencia_modulador_ip', 'Modulador IP'),
                                 self::buildItem('valencia_servidor_intalflix_operativo', 'detalle_valencia_servidor_intalflix', 'Servidor Intalflix'),
                                 self::buildItem('valencia_servidor_vmix_operativo', 'detalle_valencia_servidor_vmix', 'Servidor vMix'),
+                                Forms\Components\Group::make()->schema([
+                                    Forms\Components\TextInput::make('valencia_consumo_cirion')
+                                        ->label('Consumo Cirion')
+                                        ->placeholder('Ingrese el consumo'),
+                                    Forms\Components\TextInput::make('valencia_consumo_ofinet')
+                                        ->label('Consumo Ofinet')
+                                        ->placeholder('Ingrese el consumo'),
+                                ])->columns(2),
                                 Forms\Components\FileUpload::make('photos_valencia')
                                     ->label('Fotos Valencia')
                                     ->multiple()
@@ -59,7 +67,7 @@ class ReportRegionalResource extends Resource
                             ->icon('heroicon-m-building-office')
                             ->schema([
                                 self::buildItem('tierralta_olt_operativa', 'detalle_tierralta_olt', 'OLT'),
-                                self::buildItem('tierralta_olt_9_marzo_operativa', 'detalle_tierralta_olt_9_marzo', 'OLT 9 de marzo'),
+                                self::buildItem('tierralta_olt_9_marzo_operativa', 'detalle_tierralta_olt_9_marzo', 'OLT 9 de agosto'),
                                 self::buildItem('tierralta_mikrotik_1036_operativo', 'detalle_tierralta_mikrotik_1036', 'Mikrotik 1036'),
                                 self::buildItem('tierralta_mikrotik_fomento_operativo', 'detalle_tierralta_mikrotik_fomento', 'Mikrotik Fomento'),
                                 self::buildItem('tierralta_enlace_urra_operativo', 'detalle_tierralta_enlace_urra', 'Enlace Funcionarios Urrá'),

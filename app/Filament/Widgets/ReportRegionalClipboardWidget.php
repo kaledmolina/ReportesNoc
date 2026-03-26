@@ -51,7 +51,14 @@ class ReportRegionalClipboardWidget extends Widget
         $text .= "- TV Server: " . ($report->valencia_servidor_tv_operativo ? '✅' : '⚠️') . "\n";
         $text .= "- Modulador IP: " . ($report->valencia_modulador_ip_operativo ? '✅' : '⚠️') . "\n";
         $text .= "- Intalflix: " . ($report->valencia_servidor_intalflix_operativo ? '✅' : '⚠️') . "\n";
-        $text .= "- Vmix: " . ($report->valencia_servidor_vmix_operativo ? '✅' : '⚠️') . "\n\n";
+        $text .= "- Vmix: " . ($report->valencia_servidor_vmix_operativo ? '✅' : '⚠️') . "\n";
+        if ($report->valencia_consumo_cirion) {
+            $text .= "- Consumo Cirion: {$report->valencia_consumo_cirion}\n";
+        }
+        if ($report->valencia_consumo_ofinet) {
+            $text .= "- Consumo Ofinet: {$report->valencia_consumo_ofinet}\n";
+        }
+        $text .= "\n";
 
         // TIERRALTA
         $text .= "📍 TIERRALTA:\n";
