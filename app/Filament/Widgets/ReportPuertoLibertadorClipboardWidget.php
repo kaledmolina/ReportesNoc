@@ -45,6 +45,10 @@ class ReportPuertoLibertadorClipboardWidget extends Widget
         $hora = $report->created_at->format('h:i A');
         $text .= "Fecha: {$fecha} - {$hora}\n\n";
 
+        if ($report->consumo) {
+            $text .= "Consumo: {$report->consumo}\n\n";
+        }
+
         $i = 1;
 
         // 1. OLT

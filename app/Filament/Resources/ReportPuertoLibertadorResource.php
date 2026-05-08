@@ -37,6 +37,9 @@ class ReportPuertoLibertadorResource extends Resource
                                 'noche' => 'Noche',
                             ])
                             ->required(),
+                        Forms\Components\TextInput::make('consumo')
+                            ->label('Consumo')
+                            ->placeholder('Ej: 5.4 Gbps'),
                         Forms\Components\Hidden::make('user_id')
                             ->default(auth()->id()),
                         Forms\Components\Hidden::make('ciudad')
@@ -154,6 +157,7 @@ class ReportPuertoLibertadorResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('fecha')->date('d/m/Y')->sortable(),
                 Tables\Columns\TextColumn::make('turno')->badge(),
+                Tables\Columns\TextColumn::make('consumo')->label('Consumo')->searchable(),
                 Tables\Columns\IconColumn::make('olt_operativa')->boolean()->label('OLT'),
                 Tables\Columns\IconColumn::make('mikrotik_2116_operativo')->boolean()->label('Mikrotik'),
                 Tables\Columns\IconColumn::make('enlace_dedicado_operativo')->boolean()->label('Enlace'),
